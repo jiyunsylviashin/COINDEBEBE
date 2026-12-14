@@ -41,6 +41,7 @@ textarea{width:100%;font:16px/1.5 "Noto Sans KR";padding:10px 12px;border:1px so
 li.on .chk{background:var(--acc);color:#fff}
 .meta{font-size:13px;color:var(--mute);margin-top:6px}
 #status{font-size:14px;color:var(--mute);margin:18px 0 0;text-align:center}
+#share{margin-top:14px;background:var(--card);border-radius:14px;padding:14px 16px;font-size:14px;display:grid;gap:8px}#share b{color:var(--sup)}#share code{font-size:13px;word-break:break-all}#share .chk{justify-self:start}
 .contacts{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .contacts div{background:var(--card);border-radius:14px;padding:14px 16px;font-size:14px}
 .contacts b{display:block;font-size:16px;color:var(--sup)}
@@ -54,6 +55,7 @@ li.on .chk{background:var(--acc);color:#fff}
 <main><div class="wrap">
 <ol id="list"></ol>
 <p id="status"></p>
+<div id="share" hidden><b>공유 링크</b> 이 링크로 들어오면 같은 일정이 보이고 함께 체크할 수 있어요.<code id="shareUrl"></code><button id="copy" class="chk">링크 복사</button></div>
 <div class="contacts">
 <div><b>보경패턴실</b>동대문 · 패턴, 요척(원단 필요량)</div>
 <div><b>아이미샘플실</b>보문동 · 샘플, 소량 생산, 시장 동행</div>
@@ -68,9 +70,8 @@ const S=[
 {t:"종합시장에서 샘플 재료 사기",w:"우리 + 아이미 사장님",tip:"KC 인증 원단인지 확인"},
 {t:"샘플 검수",w:"우리",tip:"사이즈, 바느질, 촉감 확인"},
 {t:"10세트 생산",w:"아이미샘플실",tip:""}];
-const st=S.map// Firebase Realtime Database 주소 (예: https://xxxx-default-rtdb.asia-southeast1.firebasedatabase.app)
-const DB_URL="";
-let timer=null;
+const st=S.map(()=>({done:false,date:"",note:"",at:0}));
+const API="https://jsonblob.com/api/jsonBlob";
 const $=id=>document.getElementById(id);
 const list=$("list");
 list.innerHTML=S.map((s,i)=>`<li id="s${i}"><button class="dot" data-i="${i}" aria-label="${i+1}단계 완료 표시">${i+1}</button><div class="card">
@@ -88,33 +89,32 @@ function paint(){
   if(x.done)n++;});
  $("fill").style.width=(n/S.length*100)+"%";$("pct").textContent=n+" / "+S.length;
 }
-const base=DB_URL.replace(/\/+$/,"");
-function apply(i,v){if(!(i>=0&&i<S.length))return;v=v||{};st[i]={done:!!v.done,date:typeof v.date==="string"?v.date:"",note:typeof v.note==="string"?v.note:"",at:+v.at||0}}
-function save(i,patch){
- Object.assign(st[i],patch,{at:Date.now()});paint();
- if(!base){try{localStorage.setItem("kkoang",JSON.stringify(st))}catch(e){};$("status").textContent="저장소 연결 전이라 이 기기에만 저장돼요.";return}
- fetch(base+"/steps/s"+i+".json",{method:"PUT",body:JSON.stringify(st[i])})
-  .then(r=>{if(!r.ok)throw 0;$("status").textContent="저장됨. 링크로 보는 사람에게도 바로 보여요."})
-  .catch(()=>{$("status").textContent="저장하지 못했어요. 인터넷 연결을 확인해 주세요."});
-}
+const clean=v=>({done:!!(v&&v.done),date:v&&typeof v.date==="string"?v.date:"",note:v&&typeof v.note==="string"?v.note:"",at:v&&+v.at||0});
+function merge(arr){if(!Array.isArray(arr))return;arr.forEach((v,i)=>{if(i<S.length){v=clean(v);if(v.at>st[i].at)st[i]=v}})}
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+try{merge(JSON.parse(ls("kkoang")||"[]"))}catch(e){}
+let id=(location.hash.match(/^#b-([A-Za-z0-9-]+)$/)||[])[1]||ls("kkoang-id")||"";
+const msg=t=>{$("status").textContent=t};
+function showLink(){if(!id)return;ls("kkoang-id",id);if(location.hash!=="#b-"+id)history.replaceState(null,"","#b-"+id);
+ const u=location.href;$("share").hidden=false;$("shareUrl").textContent=u}
+async function pull(){if(!id)return;try{const r=await fetch(API+"/"+id,{headers:{Accept:"application/json"},cache:"no-store"});if(!r.ok)throw 0;const d=await r.json();merge(d&&d.steps);paint();ls("kkoang",JSON.stringify(st));msg("함께 보는 사람과 공유되고 있어요.")}catch(e){msg("공유 데이터를 불러오지 못했어요. 잠시 후 다시 열어 주세요.")}}
+async function create(){const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({steps:st})});
+ if(!r.ok)throw 0;const h=r.headers.get("X-jsonblob-id")||r.headers.get("x-jsonblob")||(r.headers.get("Location")||"").split("/").pop();if(!h)throw 0;id=h;showLink()}
+let busy=Promise.resolve();
+function push(){busy=busy.then(async()=>{
+ try{if(!id){await create();msg("저장됨. 아래 링크를 함께 볼 사람에게 보내 주세요.");return}
+  try{const r=await fetch(API+"/"+id,{headers:{Accept:"application/json"},cache:"no-store"});if(r.ok){const d=await r.json();const mine=st.map(x=>({...x}));merge(d&&d.steps);mine.forEach((x,i)=>{if(x.at>=st[i].at)st[i]=x})}}catch(e){}
+  const r=await fetch(API+"/"+id,{method:"PUT",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({steps:st})});if(!r.ok)throw 0;paint();msg("저장됨. 함께 보는 사람에게도 보여요.")}
+ catch(e){msg("공유 저장에 실패해 이 기기에만 저장했어요.")}})}
+function save(i,patch){Object.assign(st[i],patch,{at:Date.now()});paint();ls("kkoang",JSON.stringify(st));push()}
 list.addEventListener("click",e=>{const b=e.target.closest(".dot,.chk");if(!b)return;const i=+b.dataset.i;save(i,{done:!st[i].done})});
 list.addEventListener("change",e=>{if(e.target.type==="date"){const i=+e.target.dataset.i;save(i,{date:e.target.value})}});
 const nt={};
 list.addEventListener("input",e=>{if(e.target.tagName!=="TEXTAREA")return;const i=+e.target.dataset.i;clearTimeout(nt[i]);nt[i]=setTimeout(()=>save(i,{note:e.target.value}),800)});
-if(!base){
- try{const v=JSON.parse(localStorage.getItem("kkoang")||"[]");v.forEach((x,i)=>apply(i,x))}catch(e){}
- paint();$("status").textContent="저장소 연결 전이라 이 기기에만 저장돼요.";
-}else{
- paint();
- timer=setTimeout(()=>{$("status").textContent="불러오지 못했어요. 잠시 후 새로고침해 주세요."},10000);
- const es=new EventSource(base+"/steps.json");
- const onEv=ev=>{clearTimeout(timer);let m;try{m=JSON.parse(ev.data)}catch(e){return}
-  if(!m)return;const path=m.path||"/",d=m.data;
-  if(path==="/"){if(ev.type==="put")st.forEach((_,i)=>apply(i,null));if(d&&typeof d==="object")for(const k in d)apply(+k.replace("s",""),d[k])}
-  else{const parts=path.split("/").filter(Boolean),i=+parts[0].replace("s","");
-   if(parts.length===1)apply(i,ev.type==="patch"?Object.assign({},st[i],d):d);else{const o=Object.assign({},st[i]);o[parts[1]]=d;apply(i,o)}}
-  paint();$("status").textContent="링크로 들어온 사람 누구나 함께 체크할 수 있어요.";};
- es.addEventListener("put",onEv);es.addEventListener("patch",onEv);
-}
+$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(location.href);$("copy").textContent="복사됨"}catch(e){$("copy").textContent="길게 눌러 복사해 주세요"}});
+paint();
+if(id){showLink();pull()}else msg("처음 체크하면 공유 링크가 만들어져요.");
+setInterval(()=>{if(!document.hidden)pull()},15000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)pull()});
 }
 </script></body></html>
