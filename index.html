@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>꼬앙드베베 제작 일정</title>
+<title>COIN DE BEBE 업무 일정</title>
 <meta name="robots" content="noindex"><meta name="claude:search" content="아기 옷 샘플 제작을 여섯 단계로 나눈 공유 일정표입니다. 단계마다 완료 체크, 목표 날짜, 메모를 적을 수 있고 함께 보는 사람과 같은 내용이 보입니다. 진행률 막대와 세로 타임라인 형태의 작업 체크리스트입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -42,78 +42,110 @@ li.on .chk{background:var(--acc);color:#fff}
 .meta{font-size:13px;color:var(--mute);margin-top:6px}
 #status{font-size:14px;color:var(--mute);margin:18px 0 0;text-align:center}
 #share{margin-top:14px;background:var(--card);border-radius:14px;padding:14px 16px;font-size:14px;display:grid;gap:8px}#share b{color:var(--sup)}#share code{font-size:13px;word-break:break-all}#share .chk{justify-self:start}
+#tabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:16px;padding:4px 2px}
+#tabs button{flex:none;min-height:44px;padding:0 16px;border-radius:99px;border:0;background:var(--card);color:var(--ink);font:500 15px "Noto Sans KR";cursor:pointer;box-shadow:0 2px 8px rgb(120 60 60/.08)}
+#tabs button[aria-selected=true]{background:var(--sup);color:#fff}
+#tabs small{opacity:.75;margin-left:4px}
+#add{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:8px;margin-top:6px}
+#add input{font:16px "Noto Sans KR";padding:8px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+@media(max-width:520px){#add{grid-template-columns:minmax(0,1fr) auto}#addW{grid-row:2}}
+.del{margin-left:auto;min-height:44px;padding:0 10px;border:0;background:none;color:var(--mute);font:14px "Noto Sans KR";cursor:pointer}
+.empty{color:var(--mute);text-align:center;padding:20px}
 .contacts{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .contacts div{background:var(--card);border-radius:14px;padding:14px 16px;font-size:14px}
 .contacts b{display:block;font-size:16px;color:var(--sup)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header><div class="wrap">
-<h1>꼬앙드베베 제작 일정</h1>
-<p>첫 샘플부터 10세트 생산까지. 끝난 단계는 동그라미를 눌러 체크해요.</p>
-<div class="prog"><div class="bar"><i id="fill"></i></div><b id="pct">0 / 6</b></div>
+<h1>COIN DE BEBE</h1>
+<p>팀별 업무 일정. 끝난 일은 동그라미를 눌러 체크해요.</p>
+<div class="prog"><div class="bar"><i id="fill"></i></div><b id="pct">0 / 0</b></div>
 </div></header>
 <main><div class="wrap">
+<nav id="tabs" role="tablist"></nav>
 <ol id="list"></ol>
+<form id="add"><input id="addT" placeholder="새 할 일" required><input id="addW" placeholder="담당 (선택)"><button class="chk">추가</button></form>
 <p id="status"></p>
 <div id="share" hidden><b>공유 링크</b> 이 링크로 들어오면 같은 일정이 보이고 함께 체크할 수 있어요.<code id="shareUrl"></code><button id="copy" class="chk">링크 복사</button></div>
-<div class="contacts">
+<div class="contacts" id="contacts">
 <div><b>보경패턴실</b>동대문 · 패턴, 요척(원단 필요량)</div>
 <div><b>아이미샘플실</b>보문동 · 샘플, 소량 생산, 시장 동행</div>
 </div>
 </div></main>
 <script>
 {
-const S=[
-{t:"견본 사기",w:"우리",tip:"견본으로 패턴을 뜰 수 있는지 보경패턴실에 먼저 확인하기"},
-{t:"보경패턴실에 패턴 요청",w:"보경패턴실",tip:"요척(원단 필요량)도 같이 받기"},
-{t:"패턴 완성 후 아이미 사장님께 연락",w:"아이미샘플실",tip:"다음 단계(next step) 확인하기"},
-{t:"종합시장에서 샘플 재료 사기",w:"우리 + 아이미 사장님",tip:"KC 인증 원단인지 확인"},
-{t:"샘플 검수",w:"우리",tip:"사이즈, 바느질, 촉감 확인"},
-{t:"10세트 생산",w:"아이미샘플실",tip:""}];
-const st=S.map(()=>({done:false,date:"",note:"",at:0}));
+const TEAMS=["제작팀","기획팀","마케팅팀","발주팀"];
+const SEED=[
+["p1","제작팀","견본 사기","우리","견본으로 패턴을 뜰 수 있는지 보경패턴실에 먼저 확인하기"],
+["p2","제작팀","보경패턴실에 패턴 요청","보경패턴실","요척(원단 필요량)도 같이 받기"],
+["p3","제작팀","패턴 완성 후 아이미 사장님께 연락","아이미샘플실","다음 단계(next step) 확인하기"],
+["p4","제작팀","종합시장에서 샘플 재료 사기","우리 + 아이미 사장님","KC 인증 원단인지 확인"],
+["p5","제작팀","샘플 검수","우리","사이즈, 바느질, 촉감 확인"],
+["p6","제작팀","10세트 생산","아이미샘플실",""],
+["k1","기획팀","스마트스토어 상세페이지 확정","","베이직·프리미엄·손수건·양말 세트"],
+["k2","기획팀","축하카드·출산준비 체크리스트 문구 확정","",""],
+["k3","기획팀","KC 인증 서류 확인","","완제품 인증이 필요한지 함께 확인"],
+["m1","마케팅팀","릴스 1: 축하카드 소개","",""],
+["m2","마케팅팀","릴스 2: 선물 박스 포장 과정","",""],
+["m3","마케팅팀","프로필·스토리에 스마트스토어 링크 연결","","경로별 마케팅 링크 따로"],
+["o1","발주팀","남대문에서 바디수트·신생아 양말 단가 비교","",""],
+["o2","발주팀","가제손수건·손싸개 구매처 결정","",""],
+["o3","발주팀","선물 박스 주문","","유패키지 화이트 G형, 50장부터"],
+["o4","발주팀","로고 종이띠 인쇄","",""]];
 const API="https://jsonblob.com/api/jsonBlob";
 const $=id=>document.getElementById(id);
-const list=$("list");
-list.innerHTML=S.map((s,i)=>`<li id="s${i}"><button class="dot" data-i="${i}" aria-label="${i+1}단계 완료 표시">${i+1}</button><div class="card">
-<span class="tag" hidden>다음 할 일</span><h2>${s.t}</h2><p class="who">${s.w}</p>${s.tip?`<p class="tip">${s.tip}</p>`:""}
-<div class="row"><button class="chk" data-i="${i}">완료</button><label>목표일 <input type="date" id="d${i}" data-i="${i}"></label></div>
-<textarea id="n${i}" data-i="${i}" placeholder="메모 (연락처, 가격, 다음 약속 등)" rows="1"></textarea>
-<div class="meta" id="m${i}"></div></div></li>`).join("");
-function paint(){
- let n=0,next=st.findIndex(x=>!x.done);
- st.forEach((x,i)=>{const li=$("s"+i);li.classList.toggle("on",x.done);li.classList.toggle("next",i===next);
-  li.querySelector(".tag").hidden=i!==next;li.querySelector(".chk").textContent=x.done?"완료됨 ✓":"완료";
-  if(document.activeElement!==$("d"+i))$("d"+i).value=x.date||"";
-  if(document.activeElement!==$("n"+i))$("n"+i).value=x.note||"";
-  $("m"+i).textContent=x.at?"마지막 수정 "+new Date(x.at).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"}):"";
-  if(x.done)n++;});
- $("fill").style.width=(n/S.length*100)+"%";$("pct").textContent=n+" / "+S.length;
-}
-const clean=v=>({done:!!(v&&v.done),date:v&&typeof v.date==="string"?v.date:"",note:v&&typeof v.note==="string"?v.note:"",at:v&&+v.at||0});
-function merge(arr){if(!Array.isArray(arr))return;arr.forEach((v,i)=>{if(i<S.length){v=clean(v);if(v.at>st[i].at)st[i]=v}})}
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clean=v=>({id:String(v.id),team:TEAMS.includes(v.team)?v.team:"제작팀",t:typeof v.t==="string"?v.t:"",w:typeof v.w==="string"?v.w:"",tip:typeof v.tip==="string"?v.tip:"",done:!!v.done,date:typeof v.date==="string"?v.date:"",note:typeof v.note==="string"?v.note:"",del:!!v.del,ord:+v.ord||0,at:+v.at||0});
+let T={};SEED.forEach(([id,team,t,w,tip],i)=>T[id]=clean({id,team,t,w,tip,ord:i}));
+function mergeData(d){if(!d)return;
+ if(Array.isArray(d.steps))d.steps.forEach((v,i)=>{const id="p"+(i+1);if(T[id]&&v&&+v.at>T[id].at)Object.assign(T[id],{done:!!v.done,date:v.date||"",note:v.note||"",at:+v.at})});
+ if(Array.isArray(d.tasks))d.tasks.forEach(v=>{if(!v||!v.id)return;v=clean(v);if(!T[v.id]||v.at>T[v.id].at)T[v.id]=v})}
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
-try{merge(JSON.parse(ls("kkoang")||"[]"))}catch(e){}
-let id=(location.hash.match(/^#b-([A-Za-z0-9-]+)$/)||[])[1]||ls("kkoang-id")||"";
-const msg=t=>{$("status").textContent=t};
-function showLink(){if(!id)return;ls("kkoang-id",id);if(location.hash!=="#b-"+id)history.replaceState(null,"","#b-"+id);
- const u=location.href;$("share").hidden=false;$("shareUrl").textContent=u}
-async function pull(){if(!id)return;try{const r=await fetch(API+"/"+id,{headers:{Accept:"application/json"},cache:"no-store"});if(!r.ok)throw 0;const d=await r.json();merge(d&&d.steps);paint();ls("kkoang",JSON.stringify(st));msg("함께 보는 사람과 공유되고 있어요.")}catch(e){msg("공유 데이터를 불러오지 못했어요. 잠시 후 다시 열어 주세요.")}}
-async function create(){const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({steps:st})});
+try{mergeData(JSON.parse(ls("kkoang2")||"null"))}catch(e){}
+try{mergeData({steps:JSON.parse(ls("kkoang")||"[]")})}catch(e){}
+let team=TEAMS.includes(decodeURIComponent((location.hash.match(/t=([^&]+)/)||[])[1]||""))?decodeURIComponent(location.hash.match(/t=([^&]+)/)[1]):(ls("kkoang-team")||"제작팀");
+if(!TEAMS.includes(team))team="제작팀";
+let id=(location.hash.match(/b-([A-Za-z0-9-]+)/)||[])[1]||ls("kkoang-id")||"";
+const list=$("list"),msg=t=>{$("status").textContent=t};
+const items=tm=>Object.values(T).filter(x=>x.team===tm&&!x.del).sort((a,b)=>a.ord-b.ord);
+function tabs(){$("tabs").innerHTML=TEAMS.map(tm=>{const a=items(tm);return`<button role="tab" aria-selected="${tm===team}" data-t="${tm}">${tm}<small>${a.filter(x=>x.done).length}/${a.length}</small></button>`}).join("")}
+function render(){
+ const a=items(team),next=a.findIndex(x=>!x.done);
+ list.innerHTML=a.length?a.map((x,i)=>`<li id="r-${esc(x.id)}" class="${x.done?"on":""} ${i===next?"next":""}"><button class="dot" data-id="${esc(x.id)}" aria-label="${i+1}번 완료 표시">${i+1}</button><div class="card">
+${i===next?'<span class="tag">다음 할 일</span>':""}<h2>${esc(x.t)}</h2>${x.w?`<p class="who">${esc(x.w)}</p>`:""}${x.tip?`<p class="tip">${esc(x.tip)}</p>`:""}
+<div class="row"><button class="chk" data-id="${esc(x.id)}">${x.done?"완료됨 ✓":"완료"}</button><label>목표일 <input type="date" data-id="${esc(x.id)}" value="${esc(x.date)}"></label><button class="del" data-id="${esc(x.id)}">삭제</button></div>
+<textarea data-id="${esc(x.id)}" placeholder="메모 (연락처, 가격, 다음 약속 등)" rows="1">${esc(x.note)}</textarea>
+<div class="meta">${x.at?"마지막 수정 "+esc(new Date(x.at).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"})):""}</div></div></li>`).join(""):'<p class="empty">아직 할 일이 없어요. 아래에서 추가해 주세요.</p>';
+ const n=a.filter(x=>x.done).length;$("fill").style.width=(a.length?n/a.length*100:0)+"%";$("pct").textContent=team+" "+n+" / "+a.length;
+ $("contacts").hidden=team!=="제작팀";tabs();
+}
+function paint(){const f=document.activeElement;if(f&&list.contains(f)&&(f.tagName==="TEXTAREA"||f.type==="date")){tabs();return}render()}
+function setHash(){const h="#"+(id?"b-"+id+"&":"")+"t="+encodeURIComponent(team);if(location.hash!==h)history.replaceState(null,"",h)}
+function showLink(){if(!id)return;ls("kkoang-id",id);setHash();$("share").hidden=false;$("shareUrl").textContent=location.href.split("&t=")[0]}
+const body=()=>JSON.stringify({v:2,tasks:Object.values(T)});
+async function pull(){if(!id)return;try{const r=await fetch(API+"/"+id,{headers:{Accept:"application/json"},cache:"no-store"});if(!r.ok)throw 0;mergeData(await r.json());ls("kkoang2",body());paint();msg("함께 보는 사람과 공유되고 있어요.")}catch(e){msg("공유 데이터를 불러오지 못했어요. 잠시 후 다시 열어 주세요.")}}
+async function create(){const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:body()});
  if(!r.ok)throw 0;const h=r.headers.get("X-jsonblob-id")||r.headers.get("x-jsonblob")||(r.headers.get("Location")||"").split("/").pop();if(!h)throw 0;id=h;showLink()}
 let busy=Promise.resolve();
 function push(){busy=busy.then(async()=>{
  try{if(!id){await create();msg("저장됨. 아래 링크를 함께 볼 사람에게 보내 주세요.");return}
-  try{const r=await fetch(API+"/"+id,{headers:{Accept:"application/json"},cache:"no-store"});if(r.ok){const d=await r.json();const mine=st.map(x=>({...x}));merge(d&&d.steps);mine.forEach((x,i)=>{if(x.at>=st[i].at)st[i]=x})}}catch(e){}
-  const r=await fetch(API+"/"+id,{method:"PUT",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({steps:st})});if(!r.ok)throw 0;paint();msg("저장됨. 함께 보는 사람에게도 보여요.")}
+  try{const r=await fetch(API+"/"+id,{headers:{Accept:"application/json"},cache:"no-store"});if(r.ok)mergeData(await r.json())}catch(e){}
+  const r=await fetch(API+"/"+id,{method:"PUT",headers:{"Content-Type":"application/json",Accept:"application/json"},body:body()});if(!r.ok)throw 0;paint();msg("저장됨. 함께 보는 사람에게도 보여요.")}
  catch(e){msg("공유 저장에 실패해 이 기기에만 저장했어요.")}})}
-function save(i,patch){Object.assign(st[i],patch,{at:Date.now()});paint();ls("kkoang",JSON.stringify(st));push()}
-list.addEventListener("click",e=>{const b=e.target.closest(".dot,.chk");if(!b)return;const i=+b.dataset.i;save(i,{done:!st[i].done})});
-list.addEventListener("change",e=>{if(e.target.type==="date"){const i=+e.target.dataset.i;save(i,{date:e.target.value})}});
+function save(k,patch,full){Object.assign(T[k],patch,{at:Date.now()});ls("kkoang2",body());full?render():tabs();push()}
+list.addEventListener("click",e=>{const b=e.target.closest(".dot,.chk,.del");if(!b)return;const k=b.dataset.id;if(!T[k])return;
+ if(b.classList.contains("del")){if(b.dataset.sure){save(k,{del:true},1);msg("삭제했어요.")}else{b.dataset.sure=1;b.textContent="한 번 더 누르면 삭제"}return}
+ save(k,{done:!T[k].done},1)});
+list.addEventListener("change",e=>{if(e.target.type==="date"&&T[e.target.dataset.id])save(e.target.dataset.id,{date:e.target.value})});
 const nt={};
-list.addEventListener("input",e=>{if(e.target.tagName!=="TEXTAREA")return;const i=+e.target.dataset.i;clearTimeout(nt[i]);nt[i]=setTimeout(()=>save(i,{note:e.target.value}),800)});
-$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(location.href);$("copy").textContent="복사됨"}catch(e){$("copy").textContent="길게 눌러 복사해 주세요"}});
-paint();
-if(id){showLink();pull()}else msg("처음 체크하면 공유 링크가 만들어져요.");
+list.addEventListener("input",e=>{if(e.target.tagName!=="TEXTAREA")return;const k=e.target.dataset.id;clearTimeout(nt[k]);nt[k]=setTimeout(()=>{if(T[k])save(k,{note:e.target.value})},800)});
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;team=b.dataset.t;ls("kkoang-team",team);setHash();render()});
+$("add").addEventListener("submit",e=>{e.preventDefault();const t=$("addT").value.trim();if(!t)return;
+ const k="u"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const mx=Math.max(0,...Object.values(T).map(x=>x.ord));
+ T[k]=clean({id:k,team,t,w:$("addW").value.trim(),tip:"",ord:mx+1});$("addT").value="";$("addW").value="";save(k,{},1)});
+$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("shareUrl").textContent);$("copy").textContent="복사됨"}catch(e){$("copy").textContent="길게 눌러 복사해 주세요"}});
+render();
+if(id){showLink();pull()}else{setHash();msg("처음 체크하면 공유 링크가 만들어져요.")}
 setInterval(()=>{if(!document.hidden)pull()},15000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)pull()});
 }
