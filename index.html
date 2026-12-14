@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>꼬앙드베베 제작 일정</title>
+<meta name="robots" content="noindex"><meta name="claude:search" content="아기 옷 샘플 제작을 여섯 단계로 나눈 공유 일정표입니다. 단계마다 완료 체크, 목표 날짜, 메모를 적을 수 있고 함께 보는 사람과 같은 내용이 보입니다. 진행률 막대와 세로 타임라인 형태의 작업 체크리스트입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf3ef,#1d1a1f);--card:light-dark(#ffffff,#29242b);--ink:light-dark(#2b2228,#f3ebee);--mute:light-dark(#76676f,#b6a7af);--acc:light-dark(#d86f6f,#f09a95);--sup:light-dark(#5e7fa6,#93b2d6);--line:light-dark(#ecdcd6,#3b3439);--done:light-dark(#f3e6e2,#252027)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--acc);color:#fff;padding:36px 16px 72px}
+.wrap{max-width:760px;margin:0 auto}
+h1{font:400 clamp(32px,7vw,46px)/1.1 "Gowun Dodum",sans-serif;margin:0 0 8px}
+header p{margin:0;opacity:.92}
+.prog{margin-top:22px;display:flex;align-items:center;gap:12px}
+.bar{flex:1;height:12px;border-radius:99px;background:rgb(255 255 255/.3);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#fff;border-radius:99px;transition:width .4s}
+.prog b{font-size:20px;white-space:nowrap}
+main{padding:0 16px 48px;margin-top:-48px}
+ol{list-style:none;margin:0;padding:0;position:relative}
+ol::before{content:"";position:absolute;left:27px;top:24px;bottom:24px;width:2px;background:var(--line)}
+li{position:relative;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;margin-bottom:14px}
+.dot{width:56px;height:56px;border-radius:50%;background:var(--card);border:2px solid var(--line);display:grid;place-items:center;font:700 20px "Noto Sans KR";color:var(--sup);cursor:pointer;z-index:1;transition:.2s}
+.dot:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sup);outline-offset:2px}
+li.on .dot{background:var(--acc);border-color:var(--acc);color:#fff}
+li.next .dot{border-color:var(--acc);color:var(--acc)}
+.card{background:var(--card);border-radius:18px;padding:16px 18px;box-shadow:0 2px 10px rgb(120 60 60/.07)}
+li.on .card{background:var(--done)}
+li.on h2{text-decoration:line-through;text-decoration-color:var(--acc);color:var(--mute)}
+h2{margin:0;font-size:18px;line-height:1.4}
+.who{font-size:14px;color:var(--sup);font-weight:500;margin:2px 0 0}
+.tip{font-size:14px;color:var(--mute);margin:6px 0 0}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--acc);margin-bottom:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+label{font-size:14px;color:var(--mute);display:flex;align-items:center;gap:6px}
+input[type=date]{font:16px "Noto Sans KR";padding:8px 10px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{width:100%;font:16px/1.5 "Noto Sans KR";padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical;min-height:48px;margin-top:10px}
+.chk{min-height:44px;padding:0 16px;border-radius:99px;border:2px solid var(--acc);background:transparent;color:var(--acc);font:700 15px "Noto Sans KR";cursor:pointer}
+li.on .chk{background:var(--acc);color:#fff}
+.meta{font-size:13px;color:var(--mute);margin-top:6px}
+#status{font-size:14px;color:var(--mute);margin:18px 0 0;text-align:center}
+.contacts{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.contacts div{background:var(--card);border-radius:14px;padding:14px 16px;font-size:14px}
+.contacts b{display:block;font-size:16px;color:var(--sup)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div class="wrap">
+<h1>꼬앙드베베 제작 일정</h1>
+<p>첫 샘플부터 10세트 생산까지. 끝난 단계는 동그라미를 눌러 체크해요.</p>
+<div class="prog"><div class="bar"><i id="fill"></i></div><b id="pct">0 / 6</b></div>
+</div></header>
+<main><div class="wrap">
+<ol id="list"></ol>
+<p id="status"></p>
+<div class="contacts">
+<div><b>보경패턴실</b>동대문 · 패턴, 요척(원단 필요량)</div>
+<div><b>아이미샘플실</b>보문동 · 샘플, 소량 생산, 시장 동행</div>
+</div>
+</div></main>
+<script>
+{
+const S=[
+{t:"견본 사기",w:"우리",tip:"견본으로 패턴을 뜰 수 있는지 보경패턴실에 먼저 확인하기"},
+{t:"보경패턴실에 패턴 요청",w:"보경패턴실",tip:"요척(원단 필요량)도 같이 받기"},
+{t:"패턴 완성 후 아이미 사장님께 연락",w:"아이미샘플실",tip:"다음 단계(next step) 확인하기"},
+{t:"종합시장에서 샘플 재료 사기",w:"우리 + 아이미 사장님",tip:"KC 인증 원단인지 확인"},
+{t:"샘플 검수",w:"우리",tip:"사이즈, 바느질, 촉감 확인"},
+{t:"10세트 생산",w:"아이미샘플실",tip:""}];
+const st=S.map// Firebase Realtime Database 주소 (예: https://xxxx-default-rtdb.asia-southeast1.firebasedatabase.app)
+const DB_URL="";
+let timer=null;
+const $=id=>document.getElementById(id);
+const list=$("list");
+list.innerHTML=S.map((s,i)=>`<li id="s${i}"><button class="dot" data-i="${i}" aria-label="${i+1}단계 완료 표시">${i+1}</button><div class="card">
+<span class="tag" hidden>다음 할 일</span><h2>${s.t}</h2><p class="who">${s.w}</p>${s.tip?`<p class="tip">${s.tip}</p>`:""}
+<div class="row"><button class="chk" data-i="${i}">완료</button><label>목표일 <input type="date" id="d${i}" data-i="${i}"></label></div>
+<textarea id="n${i}" data-i="${i}" placeholder="메모 (연락처, 가격, 다음 약속 등)" rows="1"></textarea>
+<div class="meta" id="m${i}"></div></div></li>`).join("");
+function paint(){
+ let n=0,next=st.findIndex(x=>!x.done);
+ st.forEach((x,i)=>{const li=$("s"+i);li.classList.toggle("on",x.done);li.classList.toggle("next",i===next);
+  li.querySelector(".tag").hidden=i!==next;li.querySelector(".chk").textContent=x.done?"완료됨 ✓":"완료";
+  if(document.activeElement!==$("d"+i))$("d"+i).value=x.date||"";
+  if(document.activeElement!==$("n"+i))$("n"+i).value=x.note||"";
+  $("m"+i).textContent=x.at?"마지막 수정 "+new Date(x.at).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"}):"";
+  if(x.done)n++;});
+ $("fill").style.width=(n/S.length*100)+"%";$("pct").textContent=n+" / "+S.length;
+}
+const base=DB_URL.replace(/\/+$/,"");
+function apply(i,v){if(!(i>=0&&i<S.length))return;v=v||{};st[i]={done:!!v.done,date:typeof v.date==="string"?v.date:"",note:typeof v.note==="string"?v.note:"",at:+v.at||0}}
+function save(i,patch){
+ Object.assign(st[i],patch,{at:Date.now()});paint();
+ if(!base){try{localStorage.setItem("kkoang",JSON.stringify(st))}catch(e){};$("status").textContent="저장소 연결 전이라 이 기기에만 저장돼요.";return}
+ fetch(base+"/steps/s"+i+".json",{method:"PUT",body:JSON.stringify(st[i])})
+  .then(r=>{if(!r.ok)throw 0;$("status").textContent="저장됨. 링크로 보는 사람에게도 바로 보여요."})
+  .catch(()=>{$("status").textContent="저장하지 못했어요. 인터넷 연결을 확인해 주세요."});
+}
+list.addEventListener("click",e=>{const b=e.target.closest(".dot,.chk");if(!b)return;const i=+b.dataset.i;save(i,{done:!st[i].done})});
+list.addEventListener("change",e=>{if(e.target.type==="date"){const i=+e.target.dataset.i;save(i,{date:e.target.value})}});
+const nt={};
+list.addEventListener("input",e=>{if(e.target.tagName!=="TEXTAREA")return;const i=+e.target.dataset.i;clearTimeout(nt[i]);nt[i]=setTimeout(()=>save(i,{note:e.target.value}),800)});
+if(!base){
+ try{const v=JSON.parse(localStorage.getItem("kkoang")||"[]");v.forEach((x,i)=>apply(i,x))}catch(e){}
+ paint();$("status").textContent="저장소 연결 전이라 이 기기에만 저장돼요.";
+}else{
+ paint();
+ timer=setTimeout(()=>{$("status").textContent="불러오지 못했어요. 잠시 후 새로고침해 주세요."},10000);
+ const es=new EventSource(base+"/steps.json");
+ const onEv=ev=>{clearTimeout(timer);let m;try{m=JSON.parse(ev.data)}catch(e){return}
+  if(!m)return;const path=m.path||"/",d=m.data;
+  if(path==="/"){if(ev.type==="put")st.forEach((_,i)=>apply(i,null));if(d&&typeof d==="object")for(const k in d)apply(+k.replace("s",""),d[k])}
+  else{const parts=path.split("/").filter(Boolean),i=+parts[0].replace("s","");
+   if(parts.length===1)apply(i,ev.type==="patch"?Object.assign({},st[i],d):d);else{const o=Object.assign({},st[i]);o[parts[1]]=d;apply(i,o)}}
+  paint();$("status").textContent="링크로 들어온 사람 누구나 함께 체크할 수 있어요.";};
+ es.addEventListener("put",onEv);es.addEventListener("patch",onEv);
+}
+}
+</script></body></html>
