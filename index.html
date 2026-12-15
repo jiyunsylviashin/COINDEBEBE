@@ -83,8 +83,8 @@ li.hold .card{background:light-dark(#efedee,#2a282a);border:2px dashed light-dar
 li.hold h2,li.hold .tip{color:var(--mute)}
 li.hold .dot{border-color:#9a9498;color:#9a9498;background:light-dark(#efedee,#2a282a)}
 .htag{color:#8a8589}
-#vendors{margin-top:28px;border-top:2px solid var(--line);padding-top:22px}
-#vendors h3{font:400 26px/1.2 "Gowun Dodum",sans-serif;margin:0 0 14px;color:var(--sup)}
+#vendors,.vsec{margin-top:28px;border-top:2px solid var(--line);padding-top:22px}
+#vendors h3,.vsec h3{font:400 26px/1.2 "Gowun Dodum",sans-serif;margin:0 0 14px;color:var(--sup)}
 .vgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
 .vcard{position:relative;background:var(--card);border-radius:16px;padding:14px 16px;box-shadow:0 2px 10px rgb(120 60 60/.07)}
 .vcard .del{top:8px}
@@ -107,6 +107,7 @@ li.hold .dot{border-color:#9a9498;color:#9a9498;background:light-dark(#efedee,#2
 
 <p id="status"></p>
 <section id="vendors"></section>
+<section id="makers" class="vsec"></section>
 </div></main>
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"></script>
 <script>
@@ -129,14 +130,15 @@ const SEED=[
 ["o2","사입발주팀","가제손수건·손싸개 구매처 결정","",""],
 ["o3","사입발주팀","선물 박스 주문","","유패키지 화이트 G형, 50장부터"],
 ["o4","사입발주팀","로고 종이띠 인쇄","",""],
-["v1","거래처","보경패턴실","","동대문 · 패턴, 요척(원단 필요량)"],
-["v2","거래처","아이미샘플실","","보문동 · 샘플, 소량 생산, 원단·부자재 시장 동행"],
+["v1","제작처","보경패턴실","","동대문 · 패턴, 요척(원단 필요량)"],
+["v2","제작처","아이미샘플실","","보문동 · 샘플, 소량 생산, 원단·부자재 시장 동행"],
 ["f1","거래처","인광텍스","","동대문종합시장 A동 2259호 · 원단","가장 유니크하고 예쁨. 종류, 재질 다양."]];
 const API="https://jsonblob.com/api/jsonBlob";
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MK={v1:"제작처",v2:"제작처"};
 const RN={"제작팀":"자체제작팀","발주팀":"사입발주팀"};
-const clean=v=>({id:String(v.id),team:(TEAMS.includes(RN[v.team]||v.team)||v.team==="거래처")?(RN[v.team]||v.team):"자체제작팀",t:typeof v.t==="string"?v.t:"",w:typeof v.w==="string"?v.w:"",tip:typeof v.tip==="string"?v.tip:"",done:!!v.done,hold:!!v.hold,date:typeof v.date==="string"?v.date:"",note:typeof v.note==="string"?v.note:"",del:!!v.del,ord:+v.ord||0,at:+v.at||0});
+const clean=v=>({id:String(v.id),team:(TEAMS.includes(RN[v.team]||v.team)||v.team==="거래처"||v.team==="제작처")?(MK[v.id]||RN[v.team]||v.team):"자체제작팀",t:typeof v.t==="string"?v.t:"",w:typeof v.w==="string"?v.w:"",tip:typeof v.tip==="string"?v.tip:"",done:!!v.done,hold:!!v.hold,date:typeof v.date==="string"?v.date:"",note:typeof v.note==="string"?v.note:"",del:!!v.del,ord:+v.ord||0,at:+v.at||0});
 let T={};SEED.forEach(([id,team,t,w,tip,note],i)=>T[id]=clean({id,team,t,w,tip,note,ord:i}));
 function mergeData(d){if(!d)return;
  if(Array.isArray(d.steps))d.steps.forEach((v,i)=>{const id="p"+(i+1);if(T[id]&&v&&+v.at>T[id].at)Object.assign(T[id],{done:!!v.done,date:v.date||"",note:v.note||"",at:+v.at})});
@@ -157,7 +159,7 @@ const card=(x,i,next)=>`<li data-id="${esc(x.id)}" class="${x.done?"on":""} ${x.
 function tabs(){
  $("tabs").innerHTML=TEAMS.map((tm,j)=>{const a=items(tm);return`<button data-j="${j}">${tm}<small>${a.filter(x=>x.done).length}/${a.length}</small></button>`}).join("");
  TEAMS.forEach((tm,j)=>{const a=items(tm),c=$("cnt"+j);if(c)c.textContent=a.filter(x=>x.done).length+" / "+a.length});
- const all=Object.values(T).filter(x=>!x.del&&x.team!=="거래처"),n=all.filter(x=>x.done).length;
+ const all=Object.values(T).filter(x=>!x.del&&x.team!=="거래처"&&x.team!=="제작처"),n=all.filter(x=>x.done).length;
  $("fill").style.width=(all.length?n/all.length*100:0)+"%";$("pct").textContent=n+" / "+all.length;
 }
 function render(){
@@ -165,9 +167,10 @@ function render(){
   return`<section class="team" id="sec${j}"><h3>${tm} <span id="cnt${j}"></span></h3>
 <ol data-team="${tm}">${a.map((x,i)=>card(x,i,next)).join("")}</ol>
 <form class="add" data-team="${tm}"><input name="t" placeholder="${tm} 새 할 일" required><button class="chk">추가</button></form></section>`}).join("");
- const vs=items("거래처");
- $("vendors").innerHTML=`<h3>동대문 거래처</h3><div class="vgrid">${vs.map(x=>`<div class="vcard"><button class="del" data-id="${esc(x.id)}">삭제</button><h2 contenteditable="plaintext-only" data-f="t" data-id="${esc(x.id)}">${esc(x.t)}</h2><p class="tip" contenteditable="plaintext-only" data-f="tip" data-id="${esc(x.id)}" data-ph="위치 · 하는 일">${esc(x.tip)}</p><textarea data-id="${esc(x.id)}" placeholder="연락처, 가격, 메모" rows="1">${esc(x.note)}</textarea></div>`).join("")}</div>
-<form class="add vadd" data-team="거래처"><input name="t" placeholder="거래처 이름 추가" required><button class="chk">추가</button></form>`;
+ const vg=(tm,title,ph)=>`<h3>${title}</h3><div class="vgrid">${items(tm).map(x=>`<div class="vcard"><button class="del" data-id="${esc(x.id)}">삭제</button><h2 contenteditable="plaintext-only" data-f="t" data-id="${esc(x.id)}">${esc(x.t)}</h2><p class="tip" contenteditable="plaintext-only" data-f="tip" data-id="${esc(x.id)}" data-ph="위치 · 하는 일">${esc(x.tip)}</p><textarea data-id="${esc(x.id)}" placeholder="연락처, 가격, 메모" rows="1">${esc(x.note)}</textarea></div>`).join("")}</div>
+<form class="add vadd" data-team="${tm}"><input name="t" placeholder="${ph}" required><button class="chk">추가</button></form>`;
+ $("vendors").innerHTML=vg("거래처","동대문 거래처","거래처 이름 추가");
+ $("makers").innerHTML=vg("제작처","패턴실 · 샘플실","패턴실·샘플실 이름 추가");
  tabs();initSort();list.querySelectorAll("textarea").forEach(fit);
 }
 function fit(t){t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px"}
