@@ -144,7 +144,7 @@ const list=$("teams"),msg=t=>{$("status").textContent=t};
 const items=tm=>Object.values(T).filter(x=>x.team===tm&&!x.del).sort((a,b)=>a.ord-b.ord);
 const card=(x,i,next)=>`<li data-id="${esc(x.id)}" class="${x.done?"on":""} ${x.hold&&!x.done?"hold":""} ${i===next?"next":""}"><button class="dot" data-id="${esc(x.id)}" aria-label="${i+1}번 완료 표시">${i+1}</button><div class="card">
 <span class="grip" aria-label="끌어서 옮기기" title="끌어서 옮기기">⠿</span><button class="del" data-id="${esc(x.id)}">삭제</button>${i===next?'<span class="tag">다음 할 일</span>':""}${x.hold&&!x.done?'<span class="tag htag">보류</span>':""}<h2 contenteditable="plaintext-only" data-f="t" data-id="${esc(x.id)}">${esc(x.t)}</h2><p class="tip" contenteditable="plaintext-only" data-f="tip" data-id="${esc(x.id)}" data-ph="설명 적기">${esc(x.tip)}</p>
-<div class="row"><button class="chk" data-id="${esc(x.id)}">${x.done?"완료됨 ✓":"완료"}</button><button class="chk hb" data-act="hold" data-id="${esc(x.id)}">${x.hold?"보류 중":"보류"}</button><label>목표일 <input type="date" data-id="${esc(x.id)}" value="${esc(x.date)}"></label></div>
+<div class="row"><button class="chk" data-id="${esc(x.id)}">${x.done?"완료됨 ✓":"완료"}</button>${x.done?"":`<button class="chk hb" data-act="hold" data-id="${esc(x.id)}">${x.hold?"보류 중":"보류"}</button>`}<label>목표일 <input type="date" data-id="${esc(x.id)}" value="${esc(x.date)}"></label></div>
 <textarea data-id="${esc(x.id)}" placeholder="메모 (연락처, 가격, 다음 약속 등)" rows="1">${esc(x.note)}</textarea>
 <div class="meta">${x.at?"마지막 수정 "+esc(new Date(x.at).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"})):""}</div></div></li>`;
 function tabs(){
