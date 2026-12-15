@@ -63,6 +63,13 @@ main .wrap{max-width:1320px}
 .team .card{padding:12px 14px}
 .team h2{font-size:16px}
 .team .add{grid-template-columns:minmax(0,1fr) auto}.team .add input[name=w]{grid-row:2}
+.card{position:relative}
+.grip{position:absolute;top:6px;right:6px;width:36px;height:36px;display:grid;place-items:center;font-size:20px;color:var(--mute);cursor:grab;touch-action:none;user-select:none;border-radius:8px}
+.grip:hover{background:var(--bg)}
+.team h2{padding-right:30px}
+.team ol{min-height:60px}
+.team ol:empty::after{content:"여기로 끌어 놓거나 아래에서 추가해 주세요";display:block;color:var(--mute);font-size:14px;text-align:center;padding:18px 0}
+.ghost{opacity:.4}
 .contacts{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .contacts div{background:var(--card);border-radius:14px;padding:14px 16px;font-size:14px}
 .contacts b{display:block;font-size:16px;color:var(--sup)}
@@ -70,7 +77,7 @@ main .wrap{max-width:1320px}
 </style></head><body>
 <header><div class="wrap">
 <h1>COIN DE BEBE</h1>
-<p>팀별 업무 일정. 전체 진행률이에요. 끝난 일은 동그라미를 눌러 체크해요.</p>
+<p>팀별 업무 일정. 전체 진행률이에요. 끝난 일은 동그라미를 눌러 체크하고, ⠿ 를 끌어 순서와 팀을 바꿔요.</p>
 <div class="prog"><div class="bar"><i id="fill"></i></div><b id="pct">0 / 0</b></div>
 </div></header>
 <main><div class="wrap">
@@ -84,9 +91,10 @@ main .wrap{max-width:1320px}
 <div><b>아이미샘플실</b>보문동 · 샘플, 소량 생산, 시장 동행</div>
 </div>
 </div></main>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"></script>
 <script>
 {
-const TEAMS=["제작팀","기획팀","마케팅팀","발주팀"];
+const TEAMS=["제작팀","발주팀","기획팀","마케팅팀"];
 const SEED=[
 ["p1","제작팀","견본 사기","우리","견본으로 패턴을 뜰 수 있는지 보경패턴실에 먼저 확인하기"],
 ["p2","제작팀","보경패턴실에 패턴 요청","보경패턴실","요척(원단 필요량)도 같이 받기"],
@@ -120,8 +128,8 @@ if(!TEAMS.includes(team))team="제작팀";
 let id=(location.hash.match(/b-([A-Za-z0-9-]+)/)||[])[1]||ls("kkoang-id")||"";
 const list=$("teams"),msg=t=>{$("status").textContent=t};
 const items=tm=>Object.values(T).filter(x=>x.team===tm&&!x.del).sort((a,b)=>a.ord-b.ord);
-const card=(x,i,next)=>`<li class="${x.done?"on":""} ${i===next?"next":""}"><button class="dot" data-id="${esc(x.id)}" aria-label="${i+1}번 완료 표시">${i+1}</button><div class="card">
-${i===next?'<span class="tag">다음 할 일</span>':""}<h2>${esc(x.t)}</h2>${x.w?`<p class="who">${esc(x.w)}</p>`:""}${x.tip?`<p class="tip">${esc(x.tip)}</p>`:""}
+const card=(x,i,next)=>`<li data-id="${esc(x.id)}" class="${x.done?"on":""} ${i===next?"next":""}"><button class="dot" data-id="${esc(x.id)}" aria-label="${i+1}번 완료 표시">${i+1}</button><div class="card">
+<span class="grip" aria-label="끌어서 옮기기" title="끌어서 옮기기">⠿</span>${i===next?'<span class="tag">다음 할 일</span>':""}<h2>${esc(x.t)}</h2>${x.w?`<p class="who">${esc(x.w)}</p>`:""}${x.tip?`<p class="tip">${esc(x.tip)}</p>`:""}
 <div class="row"><button class="chk" data-id="${esc(x.id)}">${x.done?"완료됨 ✓":"완료"}</button><label>목표일 <input type="date" data-id="${esc(x.id)}" value="${esc(x.date)}"></label><button class="del" data-id="${esc(x.id)}">삭제</button></div>
 <textarea data-id="${esc(x.id)}" placeholder="메모 (연락처, 가격, 다음 약속 등)" rows="1">${esc(x.note)}</textarea>
 <div class="meta">${x.at?"마지막 수정 "+esc(new Date(x.at).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"})):""}</div></div></li>`;
@@ -134,10 +142,17 @@ function tabs(){
 function render(){
  list.innerHTML=TEAMS.map((tm,j)=>{const a=items(tm),next=a.findIndex(x=>!x.done);
   return`<section class="team" id="sec${j}"><h3>${tm} <span id="cnt${j}"></span></h3>
-<ol>${a.length?a.map((x,i)=>card(x,i,next)).join(""):'<p class="empty">아직 할 일이 없어요. 아래에서 추가해 주세요.</p>'}</ol>
+<ol data-team="${tm}">${a.map((x,i)=>card(x,i,next)).join("")}</ol>
 <form class="add" data-team="${tm}"><input name="t" placeholder="${tm} 새 할 일" required><input name="w" placeholder="담당 (선택)"><button class="chk">추가</button></form></section>`}).join("");
- tabs();
+ tabs();initSort();
 }
+let sorts=[];
+function initSort(){sorts.forEach(x=>x.destroy());sorts=[];if(!window.Sortable)return;
+ list.querySelectorAll("ol[data-team]").forEach(ol=>sorts.push(Sortable.create(ol,{group:"tasks",handle:".grip",animation:150,ghostClass:"ghost",onEnd:moved})))}
+function moved(){const ids=[],now=Date.now();
+ list.querySelectorAll("ol[data-team]").forEach((ol,j)=>{const tm=ol.dataset.team;[...ol.querySelectorAll("li[data-id]")].forEach((li,i)=>{const x=T[li.dataset.id];if(!x)return;const o=j*1000+i;
+  if(x.ord!==o||x.team!==tm){x.ord=o;x.team=tm;x.at=now;ids.push(x.id)}})});
+ render();if(ids.length)persist(ids)}
 function paint(){const f=document.activeElement;if(f&&list.contains(f)&&(f.tagName==="TEXTAREA"||f.type==="date")){tabs();return}render()}
 function setHash(){const h=id?"#b-"+id:"";if(h&&location.hash!==h)history.replaceState(null,"",h)}
 function showLink(){if(!id)return;ls("kkoang-id",id);setHash();$("share").hidden=false;$("shareUrl").textContent=location.href.split("&t=")[0]}
@@ -151,6 +166,7 @@ function push(){busy=busy.then(async()=>{
   try{const r=await fetch(API+"/"+id,{headers:{Accept:"application/json"},cache:"no-store"});if(r.ok)mergeData(await r.json())}catch(e){}
   const r=await fetch(API+"/"+id,{method:"PUT",headers:{"Content-Type":"application/json",Accept:"application/json"},body:body()});if(!r.ok)throw 0;paint();msg("저장됨. 함께 보는 사람에게도 보여요.")}
  catch(e){msg("공유 저장에 실패해 이 기기에만 저장했어요.")}})}
+function persist(ids){ls("kkoang2",body());push()}
 function save(k,patch,full){Object.assign(T[k],patch,{at:Date.now()});ls("kkoang2",body());full?render():tabs();push()}
 list.addEventListener("click",e=>{const b=e.target.closest(".dot,.chk,.del");if(!b)return;const k=b.dataset.id;if(!T[k])return;
  if(b.classList.contains("del")){if(b.dataset.sure){save(k,{del:true},1);msg("삭제했어요.")}else{b.dataset.sure=1;b.textContent="한 번 더 누르면 삭제"}return}
