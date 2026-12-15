@@ -49,7 +49,7 @@ li.on .chk{background:var(--acc);color:#fff}
 .add{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:8px;margin-top:6px}
 .add input{font:16px "Noto Sans KR";padding:8px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 @media(max-width:520px){.add{grid-template-columns:minmax(0,1fr) auto}.add input[name=w]{grid-row:2}}
-.del{margin-left:auto;min-height:44px;padding:0 10px;border:0;background:none;color:var(--mute);font:14px "Noto Sans KR";cursor:pointer}
+.del{min-height:44px;padding:0 14px;border:2px solid var(--line);border-radius:99px;background:none;color:var(--mute);font:14px "Noto Sans KR";cursor:pointer}
 .empty{color:var(--mute);text-align:center;padding:20px}
 .team{margin-bottom:36px;scroll-margin-top:12px}.team h3{font:400 26px/1.2 "Gowun Dodum",sans-serif;margin:0 0 14px;color:var(--sup)}.team h3 span{font:500 15px "Noto Sans KR";color:var(--mute);margin-left:6px}
 main .wrap{max-width:1320px}
@@ -137,7 +137,7 @@ const list=$("teams"),msg=t=>{$("status").textContent=t};
 const items=tm=>Object.values(T).filter(x=>x.team===tm&&!x.del).sort((a,b)=>a.ord-b.ord);
 const card=(x,i,next)=>`<li data-id="${esc(x.id)}" class="${x.done?"on":""} ${i===next?"next":""}"><button class="dot" data-id="${esc(x.id)}" aria-label="${i+1}번 완료 표시">${i+1}</button><div class="card">
 <span class="grip" aria-label="끌어서 옮기기" title="끌어서 옮기기">⠿</span>${i===next?'<span class="tag">다음 할 일</span>':""}<h2 contenteditable="plaintext-only" data-f="t" data-id="${esc(x.id)}">${esc(x.t)}</h2><p class="tip" contenteditable="plaintext-only" data-f="tip" data-id="${esc(x.id)}" data-ph="설명 적기">${esc(x.tip)}</p>
-<div class="row"><button class="chk" data-id="${esc(x.id)}">${x.done?"완료됨 ✓":"완료"}</button><label>목표일 <input type="date" data-id="${esc(x.id)}" value="${esc(x.date)}"></label><button class="del" data-id="${esc(x.id)}">삭제</button></div>
+<div class="row"><button class="chk" data-id="${esc(x.id)}">${x.done?"완료됨 ✓":"완료"}</button><button class="del" data-id="${esc(x.id)}">삭제</button><label>목표일 <input type="date" data-id="${esc(x.id)}" value="${esc(x.date)}"></label></div>
 <textarea data-id="${esc(x.id)}" placeholder="메모 (연락처, 가격, 다음 약속 등)" rows="1">${esc(x.note)}</textarea>
 <div class="meta">${x.at?"마지막 수정 "+esc(new Date(x.at).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"})):""}</div></div></li>`;
 function tabs(){
