@@ -169,7 +169,7 @@ function render(){
 <form class="add" data-team="${tm}"><input name="t" placeholder="${tm} 새 할 일" required><button class="chk">추가</button></form></section>`}).join("");
  const vg=(tm,title,ph)=>`<h3>${title}</h3><div class="vgrid">${items(tm).map(x=>`<div class="vcard"><button class="del" data-id="${esc(x.id)}">삭제</button><h2 contenteditable="plaintext-only" data-f="t" data-id="${esc(x.id)}">${esc(x.t)}</h2><p class="tip" contenteditable="plaintext-only" data-f="tip" data-id="${esc(x.id)}" data-ph="위치 · 하는 일">${esc(x.tip)}</p><textarea data-id="${esc(x.id)}" placeholder="연락처, 가격, 메모" rows="1">${esc(x.note)}</textarea></div>`).join("")}</div>
 <form class="add vadd" data-team="${tm}"><input name="t" placeholder="${ph}" required><button class="chk">추가</button></form>`;
- $("vendors").innerHTML=vg("거래처","동대문 거래처","거래처 이름 추가");
+ $("vendors").innerHTML=vg("거래처","동대문 원단 거래처","원단 거래처 이름 추가");
  $("makers").innerHTML=vg("제작처","패턴실 · 샘플실","패턴실·샘플실 이름 추가");
  tabs();initSort();list.querySelectorAll("textarea").forEach(fit);
 }
