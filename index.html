@@ -83,6 +83,14 @@ li.hold .card{background:light-dark(#efedee,#2a282a);border:2px dashed light-dar
 li.hold h2,li.hold .tip{color:var(--mute)}
 li.hold .dot{border-color:#9a9498;color:#9a9498;background:light-dark(#efedee,#2a282a)}
 .htag{color:#8a8589}
+#vendors{margin-top:28px;border-top:2px solid var(--line);padding-top:22px}
+#vendors h3{font:400 26px/1.2 "Gowun Dodum",sans-serif;margin:0 0 14px;color:var(--sup)}
+.vgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.vcard{position:relative;background:var(--card);border-radius:16px;padding:14px 16px;box-shadow:0 2px 10px rgb(120 60 60/.07)}
+.vcard .del{top:8px}
+.vcard h2,.vcard .tip{padding-right:40px}
+.vcard .tip:empty{opacity:1;height:auto}
+.vadd{max-width:520px;margin-top:12px}
 .contacts{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .contacts div{background:var(--card);border-radius:14px;padding:14px 16px;font-size:14px}
 .contacts b{display:block;font-size:16px;color:var(--sup)}
@@ -98,11 +106,7 @@ li.hold .dot{border-color:#9a9498;color:#9a9498;background:light-dark(#efedee,#2
 <div id="teams"></div>
 
 <p id="status"></p>
-<div id="share" hidden><b>공유 링크</b> 이 링크로 들어오면 같은 일정이 보이고 함께 체크할 수 있어요.<code id="shareUrl"></code><button id="copy" class="chk">링크 복사</button></div>
-<div class="contacts" id="contacts">
-<div><b>보경패턴실</b>동대문 · 패턴, 요척(원단 필요량)</div>
-<div><b>아이미샘플실</b>보문동 · 샘플, 소량 생산, 시장 동행</div>
-</div>
+<section id="vendors"></section>
 </div></main>
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"></script>
 <script>
@@ -124,12 +128,14 @@ const SEED=[
 ["o1","사입발주팀","남대문에서 바디수트·신생아 양말 단가 비교","",""],
 ["o2","사입발주팀","가제손수건·손싸개 구매처 결정","",""],
 ["o3","사입발주팀","선물 박스 주문","","유패키지 화이트 G형, 50장부터"],
-["o4","사입발주팀","로고 종이띠 인쇄","",""]];
+["o4","사입발주팀","로고 종이띠 인쇄","",""],
+["v1","거래처","보경패턴실","","동대문 · 패턴, 요척(원단 필요량)"],
+["v2","거래처","아이미샘플실","","보문동 · 샘플, 소량 생산, 원단·부자재 시장 동행"]];
 const API="https://jsonblob.com/api/jsonBlob";
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const RN={"제작팀":"자체제작팀","발주팀":"사입발주팀"};
-const clean=v=>({id:String(v.id),team:TEAMS.includes(RN[v.team]||v.team)?(RN[v.team]||v.team):"자체제작팀",t:typeof v.t==="string"?v.t:"",w:typeof v.w==="string"?v.w:"",tip:typeof v.tip==="string"?v.tip:"",done:!!v.done,hold:!!v.hold,date:typeof v.date==="string"?v.date:"",note:typeof v.note==="string"?v.note:"",del:!!v.del,ord:+v.ord||0,at:+v.at||0});
+const clean=v=>({id:String(v.id),team:(TEAMS.includes(RN[v.team]||v.team)||v.team==="거래처")?(RN[v.team]||v.team):"자체제작팀",t:typeof v.t==="string"?v.t:"",w:typeof v.w==="string"?v.w:"",tip:typeof v.tip==="string"?v.tip:"",done:!!v.done,hold:!!v.hold,date:typeof v.date==="string"?v.date:"",note:typeof v.note==="string"?v.note:"",del:!!v.del,ord:+v.ord||0,at:+v.at||0});
 let T={};SEED.forEach(([id,team,t,w,tip],i)=>T[id]=clean({id,team,t,w,tip,ord:i}));
 function mergeData(d){if(!d)return;
  if(Array.isArray(d.steps))d.steps.forEach((v,i)=>{const id="p"+(i+1);if(T[id]&&v&&+v.at>T[id].at)Object.assign(T[id],{done:!!v.done,date:v.date||"",note:v.note||"",at:+v.at})});
@@ -140,7 +146,7 @@ try{mergeData({steps:JSON.parse(ls("kkoang")||"[]")})}catch(e){}
 let team=TEAMS.includes(decodeURIComponent((location.hash.match(/t=([^&]+)/)||[])[1]||""))?decodeURIComponent(location.hash.match(/t=([^&]+)/)[1]):(ls("kkoang-team")||"자체제작팀");
 if(!TEAMS.includes(team))team="자체제작팀";
 let id=(location.hash.match(/b-([A-Za-z0-9-]+)/)||[])[1]||ls("kkoang-id")||"";
-const list=$("teams"),msg=t=>{$("status").textContent=t};
+const list=document.querySelector("main"),msg=t=>{$("status").textContent=t};
 const items=tm=>Object.values(T).filter(x=>x.team===tm&&!x.del).sort((a,b)=>a.ord-b.ord);
 const card=(x,i,next)=>`<li data-id="${esc(x.id)}" class="${x.done?"on":""} ${x.hold&&!x.done?"hold":""} ${i===next?"next":""}"><button class="dot" data-id="${esc(x.id)}" aria-label="${i+1}번 완료 표시">${i+1}</button><div class="card">
 <span class="grip" aria-label="끌어서 옮기기" title="끌어서 옮기기">⠿</span><button class="del" data-id="${esc(x.id)}">삭제</button>${i===next?'<span class="tag">다음 할 일</span>':""}${x.hold&&!x.done?'<span class="tag htag">보류</span>':""}<h2 contenteditable="plaintext-only" data-f="t" data-id="${esc(x.id)}">${esc(x.t)}</h2><p class="tip" contenteditable="plaintext-only" data-f="tip" data-id="${esc(x.id)}" data-ph="설명 적기">${esc(x.tip)}</p>
@@ -150,14 +156,17 @@ const card=(x,i,next)=>`<li data-id="${esc(x.id)}" class="${x.done?"on":""} ${x.
 function tabs(){
  $("tabs").innerHTML=TEAMS.map((tm,j)=>{const a=items(tm);return`<button data-j="${j}">${tm}<small>${a.filter(x=>x.done).length}/${a.length}</small></button>`}).join("");
  TEAMS.forEach((tm,j)=>{const a=items(tm),c=$("cnt"+j);if(c)c.textContent=a.filter(x=>x.done).length+" / "+a.length});
- const all=Object.values(T).filter(x=>!x.del),n=all.filter(x=>x.done).length;
+ const all=Object.values(T).filter(x=>!x.del&&x.team!=="거래처"),n=all.filter(x=>x.done).length;
  $("fill").style.width=(all.length?n/all.length*100:0)+"%";$("pct").textContent=n+" / "+all.length;
 }
 function render(){
- list.innerHTML=TEAMS.map((tm,j)=>{const a=items(tm),next=a.findIndex(x=>!x.done&&!x.hold);
+ $("teams").innerHTML=TEAMS.map((tm,j)=>{const a=items(tm),next=a.findIndex(x=>!x.done&&!x.hold);
   return`<section class="team" id="sec${j}"><h3>${tm} <span id="cnt${j}"></span></h3>
 <ol data-team="${tm}">${a.map((x,i)=>card(x,i,next)).join("")}</ol>
 <form class="add" data-team="${tm}"><input name="t" placeholder="${tm} 새 할 일" required><button class="chk">추가</button></form></section>`}).join("");
+ const vs=items("거래처");
+ $("vendors").innerHTML=`<h3>동대문 거래처</h3><div class="vgrid">${vs.map(x=>`<div class="vcard"><button class="del" data-id="${esc(x.id)}">삭제</button><h2 contenteditable="plaintext-only" data-f="t" data-id="${esc(x.id)}">${esc(x.t)}</h2><p class="tip" contenteditable="plaintext-only" data-f="tip" data-id="${esc(x.id)}" data-ph="위치 · 하는 일">${esc(x.tip)}</p><textarea data-id="${esc(x.id)}" placeholder="연락처, 가격, 메모" rows="1">${esc(x.note)}</textarea></div>`).join("")}</div>
+<form class="add vadd" data-team="거래처"><input name="t" placeholder="거래처 이름 추가" required><button class="chk">추가</button></form>`;
  tabs();initSort();list.querySelectorAll("textarea").forEach(fit);
 }
 function fit(t){t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px"}
@@ -170,14 +179,14 @@ function moved(){const ids=[],now=Date.now();
  render();if(ids.length)persist(ids)}
 function paint(){const f=document.activeElement;if(f&&list.contains(f)&&(f.tagName==="TEXTAREA"||f.type==="date"||f.isContentEditable)){tabs();return}render()}
 function setHash(){const h=id?"#b-"+id:"";if(h&&location.hash!==h)history.replaceState(null,"",h)}
-function showLink(){if(!id)return;ls("kkoang-id",id);setHash();$("share").hidden=false;$("shareUrl").textContent=location.href.split("&t=")[0]}
+function showLink(){if(!id)return;ls("kkoang-id",id);setHash();}
 const body=()=>JSON.stringify({v:2,tasks:Object.values(T)});
 async function pull(){if(!id)return;try{const r=await fetch(API+"/"+id,{headers:{Accept:"application/json"},cache:"no-store"});if(!r.ok)throw 0;mergeData(await r.json());ls("kkoang2",body());paint();msg("함께 보는 사람과 공유되고 있어요.")}catch(e){msg("공유 데이터를 불러오지 못했어요. 잠시 후 다시 열어 주세요.")}}
 async function create(){const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:body()});
  if(!r.ok)throw 0;const h=r.headers.get("X-jsonblob-id")||r.headers.get("x-jsonblob")||(r.headers.get("Location")||"").split("/").pop();if(!h)throw 0;id=h;showLink()}
 let busy=Promise.resolve();
 function push(){busy=busy.then(async()=>{
- try{if(!id){await create();msg("저장됨. 아래 링크를 함께 볼 사람에게 보내 주세요.");return}
+ try{if(!id){await create();msg("저장됨. 주소창의 링크를 함께 볼 사람에게 보내 주세요.");return}
   try{const r=await fetch(API+"/"+id,{headers:{Accept:"application/json"},cache:"no-store"});if(r.ok)mergeData(await r.json())}catch(e){}
   const r=await fetch(API+"/"+id,{method:"PUT",headers:{"Content-Type":"application/json",Accept:"application/json"},body:body()});if(!r.ok)throw 0;paint();msg("저장됨. 함께 보는 사람에게도 보여요.")}
  catch(e){msg("공유 저장에 실패해 이 기기에만 저장했어요.")}})}
@@ -197,7 +206,6 @@ $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)$
 list.addEventListener("submit",e=>{const f=e.target.closest("form.add");if(!f)return;e.preventDefault();const t=f.querySelector("[name=t]").value.trim();if(!t)return;
  const k="u"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const mx=Math.max(0,...Object.values(T).map(x=>x.ord));
  T[k]=clean({id:k,team:f.dataset.team,t,w:"",tip:"",ord:mx+1});save(k,{},1)});
-$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("shareUrl").textContent);$("copy").textContent="복사됨"}catch(e){$("copy").textContent="길게 눌러 복사해 주세요"}});
 render();
 if(id){showLink();pull()}else{setHash();msg("처음 체크하면 공유 링크가 만들어져요.")}
 setInterval(()=>{if(!document.hidden)pull()},15000);
