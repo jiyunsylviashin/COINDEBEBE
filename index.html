@@ -77,6 +77,12 @@ main .wrap{max-width:1320px}
 .who:empty:not(:focus),.tip:empty:not(:focus){opacity:0;height:0;margin:0;overflow:hidden}
 .card:hover .who:empty,.card:hover .tip:empty,.card:focus-within .who:empty,.card:focus-within .tip:empty{opacity:1;height:auto}
 .del[data-sure]{width:auto;padding:0 10px;white-space:nowrap;background:var(--card);color:var(--acc);box-shadow:0 2px 8px rgb(0 0 0/.12);z-index:2}
+.hb{border-color:#9a9498;color:#8a8589}
+li.hold .hb{background:#8a8589;border-color:#8a8589;color:#fff}
+li.hold .card{background:light-dark(#efedee,#2a282a);border:2px dashed light-dark(#c9c4c7,#4a464a)}
+li.hold h2,li.hold .tip{color:var(--mute)}
+li.hold .dot{border-color:#9a9498;color:#9a9498;background:light-dark(#efedee,#2a282a)}
+.htag{color:#8a8589}
 .contacts{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .contacts div{background:var(--card);border-radius:14px;padding:14px 16px;font-size:14px}
 .contacts b{display:block;font-size:16px;color:var(--sup)}
@@ -123,7 +129,7 @@ const API="https://jsonblob.com/api/jsonBlob";
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const RN={"제작팀":"자체제작팀","발주팀":"사입발주팀"};
-const clean=v=>({id:String(v.id),team:TEAMS.includes(RN[v.team]||v.team)?(RN[v.team]||v.team):"자체제작팀",t:typeof v.t==="string"?v.t:"",w:typeof v.w==="string"?v.w:"",tip:typeof v.tip==="string"?v.tip:"",done:!!v.done,date:typeof v.date==="string"?v.date:"",note:typeof v.note==="string"?v.note:"",del:!!v.del,ord:+v.ord||0,at:+v.at||0});
+const clean=v=>({id:String(v.id),team:TEAMS.includes(RN[v.team]||v.team)?(RN[v.team]||v.team):"자체제작팀",t:typeof v.t==="string"?v.t:"",w:typeof v.w==="string"?v.w:"",tip:typeof v.tip==="string"?v.tip:"",done:!!v.done,hold:!!v.hold,date:typeof v.date==="string"?v.date:"",note:typeof v.note==="string"?v.note:"",del:!!v.del,ord:+v.ord||0,at:+v.at||0});
 let T={};SEED.forEach(([id,team,t,w,tip],i)=>T[id]=clean({id,team,t,w,tip,ord:i}));
 function mergeData(d){if(!d)return;
  if(Array.isArray(d.steps))d.steps.forEach((v,i)=>{const id="p"+(i+1);if(T[id]&&v&&+v.at>T[id].at)Object.assign(T[id],{done:!!v.done,date:v.date||"",note:v.note||"",at:+v.at})});
@@ -136,9 +142,9 @@ if(!TEAMS.includes(team))team="자체제작팀";
 let id=(location.hash.match(/b-([A-Za-z0-9-]+)/)||[])[1]||ls("kkoang-id")||"";
 const list=$("teams"),msg=t=>{$("status").textContent=t};
 const items=tm=>Object.values(T).filter(x=>x.team===tm&&!x.del).sort((a,b)=>a.ord-b.ord);
-const card=(x,i,next)=>`<li data-id="${esc(x.id)}" class="${x.done?"on":""} ${i===next?"next":""}"><button class="dot" data-id="${esc(x.id)}" aria-label="${i+1}번 완료 표시">${i+1}</button><div class="card">
-<span class="grip" aria-label="끌어서 옮기기" title="끌어서 옮기기">⠿</span><button class="del" data-id="${esc(x.id)}">삭제</button>${i===next?'<span class="tag">다음 할 일</span>':""}<h2 contenteditable="plaintext-only" data-f="t" data-id="${esc(x.id)}">${esc(x.t)}</h2><p class="tip" contenteditable="plaintext-only" data-f="tip" data-id="${esc(x.id)}" data-ph="설명 적기">${esc(x.tip)}</p>
-<div class="row"><button class="chk" data-id="${esc(x.id)}">${x.done?"완료됨 ✓":"완료"}</button><label>목표일 <input type="date" data-id="${esc(x.id)}" value="${esc(x.date)}"></label></div>
+const card=(x,i,next)=>`<li data-id="${esc(x.id)}" class="${x.done?"on":""} ${x.hold&&!x.done?"hold":""} ${i===next?"next":""}"><button class="dot" data-id="${esc(x.id)}" aria-label="${i+1}번 완료 표시">${i+1}</button><div class="card">
+<span class="grip" aria-label="끌어서 옮기기" title="끌어서 옮기기">⠿</span><button class="del" data-id="${esc(x.id)}">삭제</button>${i===next?'<span class="tag">다음 할 일</span>':""}${x.hold&&!x.done?'<span class="tag htag">보류</span>':""}<h2 contenteditable="plaintext-only" data-f="t" data-id="${esc(x.id)}">${esc(x.t)}</h2><p class="tip" contenteditable="plaintext-only" data-f="tip" data-id="${esc(x.id)}" data-ph="설명 적기">${esc(x.tip)}</p>
+<div class="row"><button class="chk" data-id="${esc(x.id)}">${x.done?"완료됨 ✓":"완료"}</button><button class="chk hb" data-act="hold" data-id="${esc(x.id)}">${x.hold?"보류 중":"보류"}</button><label>목표일 <input type="date" data-id="${esc(x.id)}" value="${esc(x.date)}"></label></div>
 <textarea data-id="${esc(x.id)}" placeholder="메모 (연락처, 가격, 다음 약속 등)" rows="1">${esc(x.note)}</textarea>
 <div class="meta">${x.at?"마지막 수정 "+esc(new Date(x.at).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"})):""}</div></div></li>`;
 function tabs(){
@@ -148,7 +154,7 @@ function tabs(){
  $("fill").style.width=(all.length?n/all.length*100:0)+"%";$("pct").textContent=n+" / "+all.length;
 }
 function render(){
- list.innerHTML=TEAMS.map((tm,j)=>{const a=items(tm),next=a.findIndex(x=>!x.done);
+ list.innerHTML=TEAMS.map((tm,j)=>{const a=items(tm),next=a.findIndex(x=>!x.done&&!x.hold);
   return`<section class="team" id="sec${j}"><h3>${tm} <span id="cnt${j}"></span></h3>
 <ol data-team="${tm}">${a.map((x,i)=>card(x,i,next)).join("")}</ol>
 <form class="add" data-team="${tm}"><input name="t" placeholder="${tm} 새 할 일" required><button class="chk">추가</button></form></section>`}).join("");
@@ -179,7 +185,7 @@ function persist(ids){ls("kkoang2",body());push()}
 function save(k,patch,full){Object.assign(T[k],patch,{at:Date.now()});ls("kkoang2",body());full?render():tabs();push()}
 list.addEventListener("click",e=>{const b=e.target.closest(".dot,.chk,.del");if(!b)return;const k=b.dataset.id;if(!T[k])return;
  if(b.classList.contains("del")){if(b.dataset.sure){save(k,{del:true},1);msg("삭제했어요.")}else{b.dataset.sure=1;b.textContent="한 번 더 누르면 삭제"}return}
- save(k,{done:!T[k].done},1)});
+ if(b.dataset.act==="hold")save(k,{hold:!T[k].hold},1);else save(k,{done:!T[k].done,hold:false},1)});
 list.addEventListener("change",e=>{if(e.target.type==="date"&&T[e.target.dataset.id])save(e.target.dataset.id,{date:e.target.value})});
 list.addEventListener("focusout",e=>{const el=e.target;if(!el.dataset||!el.dataset.f)return;const k=el.dataset.id;if(!T[k])return;
  const v=el.textContent.replace(/\s+/g," ").trim(),f=el.dataset.f;if(f==="t"&&!v){el.textContent=T[k].t;return}
