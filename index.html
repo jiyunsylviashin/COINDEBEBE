@@ -130,13 +130,14 @@ const SEED=[
 ["o3","사입발주팀","선물 박스 주문","","유패키지 화이트 G형, 50장부터"],
 ["o4","사입발주팀","로고 종이띠 인쇄","",""],
 ["v1","거래처","보경패턴실","","동대문 · 패턴, 요척(원단 필요량)"],
-["v2","거래처","아이미샘플실","","보문동 · 샘플, 소량 생산, 원단·부자재 시장 동행"]];
+["v2","거래처","아이미샘플실","","보문동 · 샘플, 소량 생산, 원단·부자재 시장 동행"],
+["f1","거래처","인광텍스","","동대문종합시장 A동 2259호 · 원단","가장 유니크하고 예쁨. 종류, 재질 다양."]];
 const API="https://jsonblob.com/api/jsonBlob";
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const RN={"제작팀":"자체제작팀","발주팀":"사입발주팀"};
 const clean=v=>({id:String(v.id),team:(TEAMS.includes(RN[v.team]||v.team)||v.team==="거래처")?(RN[v.team]||v.team):"자체제작팀",t:typeof v.t==="string"?v.t:"",w:typeof v.w==="string"?v.w:"",tip:typeof v.tip==="string"?v.tip:"",done:!!v.done,hold:!!v.hold,date:typeof v.date==="string"?v.date:"",note:typeof v.note==="string"?v.note:"",del:!!v.del,ord:+v.ord||0,at:+v.at||0});
-let T={};SEED.forEach(([id,team,t,w,tip],i)=>T[id]=clean({id,team,t,w,tip,ord:i}));
+let T={};SEED.forEach(([id,team,t,w,tip,note],i)=>T[id]=clean({id,team,t,w,tip,note,ord:i}));
 function mergeData(d){if(!d)return;
  if(Array.isArray(d.steps))d.steps.forEach((v,i)=>{const id="p"+(i+1);if(T[id]&&v&&+v.at>T[id].at)Object.assign(T[id],{done:!!v.done,date:v.date||"",note:v.note||"",at:+v.at})});
  if(Array.isArray(d.tasks))d.tasks.forEach(v=>{if(!v||!v.id)return;v=clean(v);if(!T[v.id]||v.at>T[v.id].at)T[v.id]=v})}
